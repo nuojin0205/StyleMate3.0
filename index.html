@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>StyleMate - AI 智能穿搭助手</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --primary: #8B6F52;
+      --secondary: #D8C3A5;
+      --text: #2F2A26;
+      --muted: #7C7168;
+      --accent: #C98F8F;
+      --shadow: 0 4px 20px rgba(0,0,0,0.06);
+      --radius: 16px;
+      --radius-lg: 24px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* App Container */
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      padding: 16px 20px 12px;
+      background: var(--bg);
+      position: relative;
+      z-index: 10;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header h1::before {
+      content: '';
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 8px;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 16px 80px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: calc(64px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--card);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -2px 20px rgba(0,0,0,0.06);
+      border-radius: 24px 24px 0 0;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      background: none;
+      color: var(--muted);
+    }
+
+    .nav-item:active {
+      transform: scale(0.95);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active .nav-icon {
+      transform: scale(1.1);
+    }
+
+    .nav-icon {
+      width: 28px;
+      height: 28px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* Page Sections */
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Weather Card */
+    .weather-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .weather-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .weather-location {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .weather-temp {
+      font-size: 48px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .weather-temp span {
+      font-size: 24px;
+      color: var(--muted);
+    }
+
+    .weather-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--bg);
+      border-radius: 20px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .weather-icon {
+      font-size: 20px;
+    }
+
+    .weather-details {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--secondary);
+    }
+
+    .weather-detail {
+      text-align: center;
+    }
+
+    .weather-detail-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .weather-detail-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Section Title */
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    /* Selection Chips */
+    .chips-container {
+      margin-bottom: 16px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      border: 1.5px solid var(--secondary);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    /* Button */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--secondary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: 10px 16px;
+    }
+
+    /* Body Measurements */
+    .measure-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1.5px dashed var(--secondary);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .measure-btn:active {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .measure-btn.has-data {
+      border-style: solid;
+      border-color: var(--secondary);
+      color: var(--text);
+    }
+
+    /* Outfit Cards */
+    .outfit-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .outfit-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.4s ease backwards;
+    }
+
+    .outfit-card:nth-child(1) { animation-delay: 0ms; }
+    .outfit-card:nth-child(2) { animation-delay: 100ms; }
+    .outfit-card:nth-child(3) { animation-delay: 200ms; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .outfit-preview {
+      height: 200px;
+      background: linear-gradient(135deg, #f5f0eb 0%, #ebe5df 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .outfit-preview svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .outfit-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--primary);
+    }
+
+    .outfit-content {
+      padding: 16px;
+    }
+
+    .outfit-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .outfit-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .outfit-item-tag {
+      padding: 4px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .outfit-reason {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+    }
+
+    .outfit-tips {
+      font-size: 12px;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .outfit-tips::before {
+      content: '💡 ';
+    }
+
+    /* Rating */
+    .rating-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--secondary);
+    }
+
+    .rating-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .rating-stars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .star {
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .star:active {
+      transform: scale(1.2);
+    }
+
+    .star svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .star.filled svg path {
+      fill: var(--primary);
+    }
+
+    .star:not(.filled) svg path {
+      fill: var(--secondary);
+    }
+
+    .rating-submitted {
+      font-size: 12px;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Wardrobe Page */
+    .wardrobe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .wardrobe-stats {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--secondary);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--card);
+    }
+
+    .upload-zone:active {
+      border-color: var(--primary);
+      background: var(--bg);
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      color: var(--secondary);
+    }
+
+    .upload-text {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .upload-text span {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* Clothing Grid */
+    .clothing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .clothing-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .clothing-image {
+      height: 140px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .clothing-image svg {
+      width: 60%;
+      height: 60%;
+    }
+
+    .clothing-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .clothing-info {
+      padding: 10px;
+    }
+
+    .clothing-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clothing-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .clothing-tag {
+      padding: 2px 6px;
+      background: var(--bg);
+      border-radius: 4px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Inspiration Page */
+    .inspiration-filters {
+      margin-bottom: 16px;
+    }
+
+    .inspiration-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .inspiration-image {
+      height: 180px;
+      background: linear-gradient(135deg, #e8e0d8 0%, #d8cfc5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .inspiration-image svg {
+      width: 80%;
+      height: 80%;
+    }
+
+    .inspiration-source {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.9);
+      border-radius: 12px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .inspiration-content {
+      padding: 16px;
+    }
+
+    .inspiration-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .inspiration-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .inspiration-tag {
+      padding: 4px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .inspiration-structure {
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .structure-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .structure-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .structure-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--card);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .structure-item.matched {
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .structure-item.matched::after {
+      content: '✓';
+      font-size: 10px;
+    }
+
+    .inspiration-tip {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .search-platforms {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .platform-btn {
+      padding: 10px 8px;
+      background: var(--bg);
+      border: none;
+      border-radius: 10px;
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .platform-btn:active {
+      transform: scale(0.95);
+      background: var(--secondary);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 85vh;
+      background: var(--card);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px calc(24px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--secondary);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--secondary);
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--card);
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .preference-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preference-chip {
+      padding: 8px 14px;
+      border: 1.5px solid var(--secondary);
+      border-radius: 16px;
+      font-size: 13px;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preference-chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      padding: 12px 24px;
+      background: var(--text);
+      color: white;
+      border-radius: 24px;
+      font-size: 14px;
+      z-index: 300;
+      transition: transform 0.3s ease;
+      max-width: calc(100% - 40px);
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Loading */
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(250, 247, 242, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--secondary);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .empty-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 16px;
+      color: var(--secondary);
+    }
+
+    .empty-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .empty-hint {
+      font-size: 12px;
+      color: var(--secondary);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--secondary);
+      border-radius: 2px;
+    }
+
+    /* File Input Hidden */
+    .file-input {
+      display: none;
+    }
+
+    /* Category Grid */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .category-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      background: var(--bg);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .category-btn:active {
+      transform: scale(0.95);
+    }
+
+    .category-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .category-btn.selected .category-icon {
+      filter: brightness(0) invert(1);
+    }
+
+    .category-btn.selected span:last-child {
+      color: white;
+    }
+
+    .category-icon {
+      font-size: 24px;
+    }
+
+    .category-btn span:last-child {
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    /* Color Chips */
+    .color-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .color-chip:active {
+      transform: scale(0.9);
+    }
+
+    .color-chip.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--primary);
+    }
+
+    /* Style Chips in Modal */
+    .style-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .style-chip {
+      padding: 8px 14px;
+      background: var(--bg);
+      border: 1.5px solid var(--secondary);
+      border-radius: 16px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .style-chip:active {
+      transform: scale(0.95);
+    }
+
+    .style-chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    /* Real Image in Clothing Card */
+    .clothing-image img.real-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    /* AI Status Done */
+    .ai-done {
+      background: linear-gradient(135deg, rgba(139, 111, 82, 0.1), rgba(201, 143, 143, 0.1));
+    }
+
+    .ai-done .loading-spinner {
+      display: none;
+    }
+
+    .ai-done span {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .ai-done::before {
+      content: '✓ ';
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <h1>StyleMate</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main" id="mainContent">
+      <!-- Daily Page -->
+      <section class="page active" id="dailyPage">
+        <!-- Weather Card -->
+        <div class="weather-card">
+          <div class="weather-header">
+            <div>
+              <div class="weather-location" id="weatherCity">上海</div>
+              <div class="weather-temp"><span id="weatherTemp">18</span><span>°C</span></div>
+            </div>
+            <div class="weather-status">
+              <span class="weather-icon" id="weatherIcon">☁️</span>
+              <span id="weatherStatus">阴天</span>
+            </div>
+          </div>
+          <div class="weather-details">
+            <div class="weather-detail">
+              <div class="weather-detail-label">最高/最低</div>
+              <div class="weather-detail-value" id="weatherRange">22° / 15°</div>
+            </div>
+            <div class="weather-detail">
+              <div class="weather-detail-label">湿度</div>
+              <div class="weather-detail-value" id="weatherHumidity">65%</div>
+            </div>
+            <div class="weather-detail">
+              <div class="weather-detail-label">风力</div>
+              <div class="weather-detail-value" id="weatherWind">微风</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Style Selection -->
+        <div class="section-title">今日风格</div>
+        <div class="chips-container">
+          <div class="chips" id="styleChips">
+            <button class="chip" data-value="any">任意</button>
+            <button class="chip" data-value="casual">休闲</button>
+            <button class="chip" data-value="gentle">温柔</button>
+            <button class="chip" data-value="formal">正式</button>
+            <button class="chip" data-value="fitness">健身</button>
+            <button class="chip selected" data-value="elegant">气质</button>
+          </div>
+        </div>
+
+        <!-- Scene Selection -->
+        <div class="section-title">今日场景</div>
+        <div class="chips-container">
+          <div class="chips" id="sceneChips">
+            <button class="chip" data-value="any">任意</button>
+            <button class="chip" data-value="class">上课</button>
+            <button class="chip" data-value="work">上班</button>
+            <button class="chip" data-value="date">约会</button>
+            <button class="chip" data-value="outdoor">户外</button>
+            <button class="chip selected" data-value="weekend">周末</button>
+            <button class="chip" data-value="family">家庭</button>
+          </div>
+        </div>
+
+        <!-- Body Measurements -->
+        <button class="measure-btn" id="measureBtn" onclick="openMeasureModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M2 12h20"/>
+          </svg>
+          <span id="measureBtnText">填写我的三维，提升推荐效果</span>
+        </button>
+
+        <!-- Generate Button -->
+        <button class="btn btn-primary" id="generateBtn" onclick="generateOutfits()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          <span>AI 生成今日穿搭</span>
+        </button>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">AI 正在为你搭配...</div>
+        </div>
+
+        <!-- Outfit Cards Container -->
+        <div class="outfit-cards" id="outfitCards"></div>
+      </section>
+
+      <!-- Wardrobe Page -->
+      <section class="page" id="wardrobePage">
+        <div class="wardrobe-header">
+          <h2 class="section-title">我的衣橱</h2>
+          <span class="wardrobe-stats" id="wardrobeStats">0 件衣物</span>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/>
+          </svg>
+          <div class="upload-text">点击<span>上传衣物图片</span></div>
+          <input type="file" class="file-input" id="fileInput" accept="image/*" onchange="handleUpload(this)">
+        </div>
+
+        <!-- Clothing Grid -->
+        <div class="clothing-grid" id="clothingGrid"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="wardrobeEmpty">
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 7v13a2 2 0 002 2h12a2 2 0 002-2V7M14 2v6h6M8 13h8M8 17h8"/>
+          </svg>
+          <div class="empty-text">衣橱空空如也</div>
+          <div class="empty-hint">上传你的第一件衣物开始搭配吧</div>
+        </div>
+      </section>
+
+      <!-- Inspiration Page -->
+      <section class="page" id="inspirationPage">
+        <h2 class="section-title">穿搭灵感</h2>
+
+        <!-- Inspiration Filters -->
+        <div class="inspiration-filters">
+          <div class="chips" id="inspirationChips">
+            <button class="chip selected" data-value="all">全部</button>
+            <button class="chip" data-value="media">时尚媒体</button>
+            <button class="chip" data-value="trending">热门风格</button>
+            <button class="chip" data-value="daily">日常可复刻</button>
+          </div>
+        </div>
+
+        <!-- Inspiration Cards -->
+        <div id="inspirationCards"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="daily" onclick="switchTab('daily')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        <span class="nav-label">Daily</span>
+      </button>
+      <button class="nav-item" data-tab="wardrobe" onclick="switchTab('wardrobe')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7v13a2 2 0 002 2h12a2 2 0 002-2V7M14 2v6h6M8 13h8M8 17h8"/>
+        </svg>
+        <span class="nav-label">Wardrobe</span>
+      </button>
+      <button class="nav-item" data-tab="inspiration" onclick="switchTab('inspiration')">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span class="nav-label">Inspiration</span>
+      </button>
+    </nav>
+
+    <!-- Body Measurements Modal -->
+    <div class="modal-overlay" id="measureModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <h3 class="modal-title">填写身材信息</h3>
+
+        <div class="form-group">
+          <label class="form-label">身高 (cm)</label>
+          <input type="number" class="form-input" id="inputHeight" placeholder="165">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">体重 (kg)</label>
+          <input type="number" class="form-input" id="inputWeight" placeholder="50">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">胸围 (cm)</label>
+            <input type="number" class="form-input" id="inputBust" placeholder="84">
+          </div>
+          <div class="form-group">
+            <label class="form-label">腰围 (cm)</label>
+            <input type="number" class="form-input" id="inputWaist" placeholder="64">
+          </div>
+          <div class="form-group">
+            <label class="form-label">臀围 (cm)</label>
+            <input type="number" class="form-input" id="inputHip" placeholder="90">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">身材修饰偏好（可多选）</label>
+          <div class="preference-chips" id="preferenceChips">
+            <button class="preference-chip" data-value="tall">显高</button>
+            <button class="preference-chip" data-value="slim">显瘦</button>
+            <button class="preference-chip" data-value="hide-hip">遮胯</button>
+            <button class="preference-chip" data-value="waist">显腰线</button>
+            <button class="preference-chip" data-value="comfort">舒适优先</button>
+          </div>
+        </div>
+
+        <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px; text-align: center;">
+          您的身材信息仅用于穿搭推荐和虚拟预览，不会被公开
+        </p>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="skipMeasure()">跳过</button>
+          <button class="btn btn-primary" onclick="saveMeasure()">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clothing Edit Modal -->
+    <div class="modal-overlay" id="clothingModal">
+      <div class="modal">
+        <div class="modal-handle"></div>
+        <h3 class="modal-title">识别衣物信息</h3>
+
+        <!-- Preview Image -->
+        <div class="clothing-preview-container" style="margin-bottom: 20px;">
+          <img id="clothingPreviewImg" src="" alt="衣物预览" style="width: 100%; max-height: 200px; object-fit: contain; border-radius: 12px; background: var(--bg);">
+        </div>
+
+        <!-- AI Recognition Status -->
+        <div id="aiStatus" style="text-align: center; padding: 12px; background: var(--bg); border-radius: 12px; margin-bottom: 16px;">
+          <div class="loading-spinner" style="width: 24px; height: 24px; margin: 0 auto 8px;"></div>
+          <span style="font-size: 13px; color: var(--muted);">AI 正在识别...</span>
+        </div>
+
+        <!-- Category Selection -->
+        <div class="form-group">
+          <label class="form-label">衣物类型 <span style="color: var(--accent);">*</span></label>
+          <div class="category-grid" id="categoryGrid">
+            <button class="category-btn" data-category="上衣" onclick="selectCategory('上衣')">
+              <span class="category-icon">👕</span>
+              <span>上衣</span>
+            </button>
+            <button class="category-btn" data-category="下装" onclick="selectCategory('下装')">
+              <span class="category-icon">👖</span>
+              <span>下装</span>
+            </button>
+            <button class="category-btn" data-category="连衣裙" onclick="selectCategory('连衣裙')">
+              <span class="category-icon">👗</span>
+              <span>连衣裙</span>
+            </button>
+            <button class="category-btn" data-category="外套" onclick="selectCategory('外套')">
+              <span class="category-icon">🧥</span>
+              <span>外套</span>
+            </button>
+            <button class="category-btn" data-category="鞋子" onclick="selectCategory('鞋子')">
+              <span class="category-icon">👟</span>
+              <span>鞋子</span>
+            </button>
+            <button class="category-btn" data-category="帽子" onclick="selectCategory('帽子')">
+              <span class="category-icon">🧢</span>
+              <span>帽子</span>
+            </button>
+            <button class="category-btn" data-category="饰品" onclick="selectCategory('饰品')">
+              <span class="category-icon">💍</span>
+              <span>饰品</span>
+            </button>
+            <button class="category-btn" data-category="包包" onclick="selectCategory('包包')">
+              <span class="category-icon">👜</span>
+              <span>包包</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Name Input -->
+        <div class="form-group">
+          <label class="form-label">衣物名称</label>
+          <input type="text" class="form-input" id="clothingNameInput" placeholder="例如：白色棉质T恤">
+        </div>
+
+        <!-- Color Selection -->
+        <div class="form-group">
+          <label class="form-label">颜色</label>
+          <div class="color-chips" id="colorChips">
+            <button class="color-chip" data-color="白色" style="background: #FFFFFF; border: 1px solid #ddd;" onclick="selectColor('白色')"></button>
+            <button class="color-chip" data-color="黑色" style="background: #2F2A26;" onclick="selectColor('黑色')"></button>
+            <button class="color-chip" data-color="米白色" style="background: #F5F0E6;" onclick="selectColor('米白色')"></button>
+            <button class="color-chip" data-color="灰色" style="background: #7C7168;" onclick="selectColor('灰色')"></button>
+            <button class="color-chip" data-color="蓝色" style="background: #5B7FA3;" onclick="selectColor('蓝色')"></button>
+            <button class="color-chip" data-color="粉色" style="background: #FFD1DC;" onclick="selectColor('粉色')"></button>
+            <button class="color-chip" data-color="棕色" style="background: #8B6F52;" onclick="selectColor('棕色')"></button>
+            <button class="color-chip" data-color="绿色" style="background: #6B8E6B;" onclick="selectColor('绿色')"></button>
+            <button class="color-chip" data-color="红色" style="background: #C98F8F;" onclick="selectColor('红色')"></button>
+            <button class="color-chip" data-color="其他" style="background: linear-gradient(135deg, #FF6B6B, #4ECDC4, #45B7D1);" onclick="selectColor('其他')"></button>
+          </div>
+          <div id="selectedColorText" style="font-size: 12px; color: var(--muted); margin-top: 6px;"></div>
+        </div>
+
+        <!-- Style Selection -->
+        <div class="form-group">
+          <label class="form-label">风格</label>
+          <div class="style-chips" id="styleChipsModal">
+            <button class="style-chip" data-style="休闲" onclick="selectStyle('休闲')">休闲</button>
+            <button class="style-chip" data-style="温柔" onclick="selectStyle('温柔')">温柔</button>
+            <button class="style-chip" data-style="正式" onclick="selectStyle('正式')">正式</button>
+            <button class="style-chip" data-style="气质" onclick="selectStyle('气质')">气质</button>
+            <button class="style-chip" data-style="运动" onclick="selectStyle('运动')">运动</button>
+            <button class="style-chip" data-style="户外" onclick="selectStyle('户外')">户外</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="cancelClothingEdit()">取消</button>
+          <button class="btn btn-primary" onclick="saveClothing()">保存到衣橱</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // ==================== State Management ====================
+    const state = {
+      currentTab: 'daily',
+      weather: {
+        city: '上海',
+        temperature: 18,
+        maxTemp: 22,
+        minTemp: 15,
+        status: '阴天',
+        humidity: '65%',
+        wind: '微风',
+        uv: '中等',
+        icon: '☁️'
+      },
+      selectedStyle: 'elegant',
+      selectedScene: 'weekend',
+      bodyMeasurements: null,
+      preferences: [],
+      wardrobe: [],
+      outfits: [],
+      ratings: {},
+      inspirationFilter: 'all'
+    };
+
+    // ==================== Outfit Generation Engine ====================
+    // Clothing category groupings for outfit building
+    const OUTFIT_SLOTS = ['上衣', '下装', '连衣裙', '外套', '鞋子', '帽子', '饰品', '包包'];
+
+    // Category compatibility: which categories can fill which slot
+    const SLOT_ALIASES = {
+      top:     ['上衣'],
+      bottom:  ['下装'],
+      dress:   ['连衣裙'],
+      outer:   ['外套'],
+      shoes:   ['鞋子'],
+      hat:     ['帽子'],
+      accessory: ['饰品'],
+      bag:     ['包包']
+    };
+
+    // Color map for SVG generation
+    const COLOR_HEX_MAP = {
+      '白色': '#F5F0E6', '黑色': '#2F2A26', '米白色': '#F5F0E6',
+      '灰色': '#7C7168', '蓝色': '#5B7FA3', '粉色': '#FFD1DC',
+      '棕色': '#8B6F52', '绿色': '#6B8E6B', '红色': '#C98F8F',
+      '浅蓝色': '#B8C4D4', '燕麦色': '#D8C3A5', '深灰色': '#5A5A5A',
+      '卡其色': '#C4A77D', '浅粉色': '#FFD1DC', '蓝白条': '#B8C4D4',
+      '军绿色': '#556B2F', '其他': '#D8C3A5', '未设置': '#D8C3A5'
+    };
+
+    // Style display names
+    const STYLE_NAMES = {
+      'casual': '休闲', 'gentle': '温柔', 'formal': '正式',
+      'fitness': '健身', 'elegant': '气质', 'any': '任意'
+    };
+
+    const SCENE_NAMES = {
+      'class': '上课', 'work': '上班', 'date': '约会',
+      'outdoor': '户外', 'weekend': '周末', 'family': '家庭', 'any': '任意'
+    };
+
+    // Weather-based reasoning templates
+    function getWeatherReason(temp, status) {
+      const reasons = [];
+      if (temp >= 28) reasons.push('气温较高，推荐轻薄透气的搭配');
+      else if (temp >= 22) reasons.push('气温舒适，适合轻便穿搭');
+      else if (temp >= 15) reasons.push('气温适中，建议搭配薄外套应对温差');
+      else if (temp >= 8) reasons.push('气温偏低，注意保暖，建议叠穿');
+      else reasons.push('气温较低，需要厚外套和保暖搭配');
+
+      if (status.includes('雨')) reasons.push('今天有雨，建议避免浅色鞋子和拖地裤');
+      if (status.includes('晴')) reasons.push('晴天出行，可搭配防晒配饰');
+      if (status.includes('风')) reasons.push('有风天气，避免过于飘逸的衣物');
+
+      return reasons.join('。') + '。';
+    }
+
+    // Style-based outfit name templates
+    const OUTFIT_NAME_TEMPLATES = {
+      'casual':  ['日常休闲穿搭', '轻松随性搭配', '舒适日常风'],
+      'gentle':  ['温柔气质穿搭', '柔和优雅搭配', '温柔日常风'],
+      'formal':  ['干练通勤穿搭', '正式得体搭配', '利落职场风'],
+      'fitness': ['运动活力穿搭', '舒适运动搭配', '活力健身风'],
+      'elegant': ['优雅气质穿搭', '高级感搭配', '精致气质风'],
+      'any':     ['百搭日常穿搭', '随性日常搭配', '基础款穿搭']
+    };
+
+    // Body tips based on preferences
+    function getBodyTips(preferences, hasHighWaist, hasOversized) {
+      const tips = [];
+      if (preferences.includes('tall')) {
+        tips.push('建议将上衣塞进裤腰，选择高腰下装拉长腿部比例');
+      }
+      if (preferences.includes('slim')) {
+        tips.push('选择深色下装或垂坠感好的面料，有助于显瘦');
+      }
+      if (preferences.includes('hide-hip')) {
+        tips.push('A字版型或阔腿裤可以有效遮胯');
+      }
+      if (preferences.includes('waist')) {
+        tips.push('搭配腰带或选择收腰款式，突出腰线');
+      }
+      if (preferences.includes('comfort')) {
+        tips.push('选择弹性面料和宽松版型，优先保证舒适度');
+      }
+      if (tips.length === 0) {
+        tips.push('根据身材特点选择合适的版型，穿出自信最重要');
+      }
+      return tips[Math.floor(Math.random() * tips.length)];
+    }
+
+    // Build outfit combinations from wardrobe
+    function buildOutfitsFromWardrobe() {
+      const wardrobe = state.wardrobe;
+      if (wardrobe.length === 0) return [];
+
+      // Group clothes by category
+      const grouped = {};
+      OUTFIT_SLOTS.forEach(cat => grouped[cat] = []);
+      wardrobe.forEach(item => {
+        if (grouped[item.category]) {
+          grouped[item.category].push(item);
+        }
+      });
+
+      const outfits = [];
+      const usedCombinations = new Set();
+
+      // Helper: pick a random item from array, optionally excluding some
+      function pickRandom(arr, exclude = []) {
+        const available = arr.filter(item => !exclude.includes(item.id));
+        if (available.length === 0) return null;
+        return available[Math.floor(Math.random() * available.length)];
+      }
+
+      // Helper: generate combination key for dedup
+      function comboKey(items) {
+        return items.map(i => i.id).sort().join('-');
+      }
+
+      // Strategy 1: Standard top + bottom (+ outer + shoes if available)
+      function buildStandardOutfit(badge, namePrefix, excludeItems = []) {
+        const excludeIds = excludeItems.map(i => i.id);
+        
+        const top = pickRandom(grouped['上衣'], excludeIds);
+        const bottom = pickRandom(grouped['下装'], excludeIds);
+        if (!top || !bottom) return null;
+
+        // Core items: exactly 1 top + 1 bottom
+        const items = [top, bottom];
+        
+        // Optional: 1 outer layer max
+        const outer = pickRandom(grouped['外套'], excludeIds);
+        if (outer) items.push(outer);
+        
+        // Optional: 1 pair of shoes max
+        const shoes = pickRandom(grouped['鞋子'], excludeIds);
+        if (shoes) items.push(shoes);
+        
+        // Optional: 1 bag max
+        const bag = pickRandom(grouped['包包'], excludeIds);
+        if (bag) items.push(bag);
+        
+        // Optional: 1 accessory max
+        const accessory = pickRandom(grouped['饰品'], excludeIds);
+        if (accessory) items.push(accessory);
+        
+        // Optional: 1 hat max
+        const hat = pickRandom(grouped['帽子'], excludeIds);
+        if (hat) items.push(hat);
+
+        const key = comboKey(items);
+        if (usedCombinations.has(key)) return null;
+        usedCombinations.add(key);
+
+        return buildOutfitObject(items, badge, namePrefix);
+      }
+
+      // Strategy 2: Dress-based outfit
+      function buildDressOutfit(badge, namePrefix, excludeItems = []) {
+        const excludeIds = excludeItems.map(i => i.id);
+        
+        const dress = pickRandom(grouped['连衣裙'], excludeIds);
+        if (!dress) return null;
+
+        // Core item: exactly 1 dress (dress replaces top+bottom)
+        const items = [dress];
+        
+        // Optional: 1 outer layer max
+        const outer = pickRandom(grouped['外套'], excludeIds);
+        if (outer) items.push(outer);
+        
+        // Optional: 1 pair of shoes max
+        const shoes = pickRandom(grouped['鞋子'], excludeIds);
+        if (shoes) items.push(shoes);
+        
+        // Optional: 1 bag max
+        const bag = pickRandom(grouped['包包'], excludeIds);
+        if (bag) items.push(bag);
+        
+        // Optional: 1 accessory max
+        const accessory = pickRandom(grouped['饰品'], excludeIds);
+        if (accessory) items.push(accessory);
+        
+        // Optional: 1 hat max
+        const hat = pickRandom(grouped['帽子'], excludeIds);
+        if (hat) items.push(hat);
+
+        const key = comboKey(items);
+        if (usedCombinations.has(key)) return null;
+        usedCombinations.add(key);
+
+        return buildOutfitObject(items, badge, namePrefix);
+      }
+
+      // Try to build 3 unique outfits with proper constraints
+      // Attempt 1: Standard (上衣 + 下装)
+      let outfit1 = buildStandardOutfit('最稳妥', '经典');
+      if (outfit1) outfits.push(outfit1);
+
+      // Attempt 2: Try dress first, fallback to standard with different items
+      let outfit2 = buildDressOutfit('更有灵感', '灵感');
+      if (!outfit2) {
+        // Build standard with exclusion to avoid same items as outfit1
+        outfit2 = buildStandardOutfit('更有灵感', '灵感', outfit1 ? outfit1.itemObjects : []);
+      }
+      if (outfit2) outfits.push(outfit2);
+
+      // Attempt 3: Try different strategy
+      let outfit3 = null;
+      if (outfit1 && outfit2) {
+        // Try to use different items from both previous outfits
+        const usedItems = [...outfit1.itemObjects, ...outfit2.itemObjects];
+        outfit3 = buildStandardOutfit('最懂你', '个性', usedItems);
+        if (!outfit3) outfit3 = buildDressOutfit('最懂你', '个性', usedItems);
+      } else {
+        outfit3 = buildStandardOutfit('最懂你', '个性');
+        if (!outfit3) outfit3 = buildDressOutfit('最懂你', '个性');
+      }
+      if (outfit3) outfits.push(outfit3);
+
+      return outfits;
+    }
+
+    // Build a single outfit object from selected clothing items
+    function buildOutfitObject(items, badge, namePrefix) {
+      const style = state.selectedStyle || 'any';
+      const scene = state.selectedScene || 'any';
+      const weather = state.weather;
+      const styleName = STYLE_NAMES[style] || '日常';
+      const sceneName = SCENE_NAMES[scene] || '日常';
+
+      // Determine outfit name
+      const templates = OUTFIT_NAME_TEMPLATES[style] || OUTFIT_NAME_TEMPLATES['any'];
+      const outfitName = namePrefix + templates[Math.floor(Math.random() * templates.length)];
+
+      // Collect colors for SVG
+      const colors = items.map(item => COLOR_HEX_MAP[item.color] || '#D8C3A5');
+      while (colors.length < 4) colors.push('#D8C3A5');
+
+      // Determine silhouette based on items
+      const hasOversized = items.some(i => i.name.includes('廓形') || i.name.includes('宽松') || i.name.includes('阔腿'));
+      const hasFitted = items.some(i => i.name.includes('修身') || i.name.includes('紧身') || i.name.includes('铅笔'));
+      let silhouette = 'normal';
+      if (hasOversized) silhouette = 'loose';
+      if (hasFitted) silhouette = 'fitted';
+
+      // Generate reason
+      const itemNames = items.map(i => i.name).join(' + ');
+      const weatherReason = getWeatherReason(weather.temperature, weather.status);
+      const styleReason = `整体${styleName}风格，适合${sceneName}场景。`;
+
+      // Check for outer layer
+      const hasOuter = items.some(i => i.category === '外套');
+      let tempAdvice = '';
+      if (weather.temperature <= 15 && !hasOuter) {
+        tempAdvice = '当前气温偏低，建议搭配一件外套。';
+      } else if (weather.temperature <= 20 && hasOuter) {
+        tempAdvice = `${items.find(i => i.category === '外套')?.name || '外套'}可以应对早晚温差。`;
+      }
+
+      const reason = `今天${weather.city} ${weather.temperature}°C ${weather.status}，${weatherReason}${styleReason}${tempAdvice}搭配包括：${itemNames}。`;
+
+      // Generate tips
+      const tips = getBodyTips(state.preferences, 
+        items.some(i => i.name.includes('高腰')),
+        items.some(i => i.name.includes('廓形') || i.name.includes('宽松'))
+      );
+
+      return {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: outfitName,
+        badge: badge,
+        style: style,
+        items: itemNames,
+        itemObjects: items,
+        reason: reason,
+        tips: tips,
+        colors: colors.slice(0, 4),
+        silhouette: silhouette
+      };
+    }
+
+    // ==================== Generate Outfits ====================
+    function generateOutfits() {
+      // Check wardrobe
+      if (state.wardrobe.length === 0) {
+        showToast('衣橱还是空的，请先上传衣物 📸');
+        return;
+      }
+
+      // Check minimum requirements
+      const tops = state.wardrobe.filter(i => i.category === '上衣');
+      const bottoms = state.wardrobe.filter(i => i.category === '下装');
+      const dresses = state.wardrobe.filter(i => i.category === '连衣裙');
+
+      if (tops.length === 0 && bottoms.length === 0 && dresses.length === 0) {
+        showToast('请至少上传一件上衣、下装或连衣裙 👗');
+        return;
+      }
+
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.classList.add('active');
+
+      setTimeout(() => {
+        overlay.classList.remove('active');
+
+        const outfits = buildOutfitsFromWardrobe();
+
+        if (outfits.length === 0) {
+          showToast('衣物组合不足，请上传更多不同类型的衣物 📦');
+          return;
+        }
+
+        state.outfits = outfits;
+        renderOutfits();
+        showToast(`${outfits.length} 套今日穿搭已生成 ✨`);
+      }, 2000);
+    }
+
+    const MOCK_INSPIRATIONS = [
+      {
+        id: 1,
+        title: '松弛感通勤穿搭',
+        source: '时尚媒体',
+        tags: ['气质', '通勤', '松弛感'],
+        weather: '15-22°C',
+        scene: '上班、周末',
+        structure: [
+          { name: '廓形西装', matched: true },
+          { name: '白T', matched: true },
+          { name: '直筒西裤', matched: false },
+          { name: '乐福鞋', matched: false }
+        ],
+        tip: '用基础款西装搭配白T，下装选择垂坠感好的直筒裤，既正式又不失松弛感。'
+      },
+      {
+        id: 2,
+        title: 'Clean Fit 极简风',
+        source: '热门风格',
+        tags: ['简约', 'Clean Fit', '百搭'],
+        weather: '18-25°C',
+        scene: '日常、出街',
+        structure: [
+          { name: '纯色卫衣', matched: false },
+          { name: '工装休闲裤', matched: false },
+          { name: '运动鞋', matched: true },
+          { name: '棒球帽', matched: false }
+        ],
+        tip: 'Clean Fit 强调颜色少、版型正、面料好。避免过多装饰，保持整体干净利落。'
+      },
+      {
+        id: 3,
+        title: '法式慵懒约会穿搭',
+        source: '时尚媒体',
+        tags: ['法式', '约会', '优雅'],
+        weather: '15-20°C',
+        scene: '约会、周末',
+        structure: [
+          { name: '条纹针织衫', matched: false },
+          { name: '高腰牛仔裤', matched: true },
+          { name: '芭蕾鞋', matched: false },
+          { name: '草编包', matched: false }
+        ],
+        tip: '法式穿搭精髓在于不经意间的好看。选择修身的条纹针织搭配高腰裤，轻松又优雅。'
+      },
+      {
+        id: 4,
+        title: '户外机能城市风',
+        source: '热门风格',
+        tags: ['户外', '机能', '城市通勤'],
+        weather: '10-18°C',
+        scene: '户外、通勤',
+        structure: [
+          { name: '防风夹克', matched: false },
+          { name: '工装裤', matched: false },
+          { name: '徒步鞋', matched: false },
+          { name: '渔夫帽', matched: false }
+        ],
+        tip: '城市机能风兼顾实用与时尚。选择大地色系的工装单品，既防风防水又帅气有型。'
+      }
+    ];
+
+    // ==================== Navigation ====================
+    function switchTab(tab) {
+      state.currentTab = tab;
+
+      // Update nav items
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.tab === tab);
+      });
+
+      // Update pages
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.toggle('active', page.id === `${tab}Page`);
+      });
+    }
+
+    // ==================== Selection Chips ====================
+    function initChips() {
+      document.querySelectorAll('.chips').forEach(container => {
+        container.querySelectorAll('.chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            container.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+
+            if (container.id === 'styleChips') {
+              state.selectedStyle = chip.dataset.value;
+            } else if (container.id === 'sceneChips') {
+              state.selectedScene = chip.dataset.value;
+            } else if (container.id === 'inspirationChips') {
+              state.inspirationFilter = chip.dataset.value;
+              renderInspiration();
+            }
+          });
+        });
+      });
+
+      // Preference chips
+      document.querySelectorAll('.preference-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          chip.classList.toggle('selected');
+          const value = chip.dataset.value;
+          if (state.preferences.includes(value)) {
+            state.preferences = state.preferences.filter(p => p !== value);
+          } else {
+            state.preferences.push(value);
+          }
+        });
+      });
+    }
+
+    // ==================== Body Measurements ====================
+    function openMeasureModal() {
+      document.getElementById('measureModal').classList.add('active');
+
+      if (state.bodyMeasurements) {
+        document.getElementById('inputHeight').value = state.bodyMeasurements.height || '';
+        document.getElementById('inputWeight').value = state.bodyMeasurements.weight || '';
+        document.getElementById('inputBust').value = state.bodyMeasurements.bust || '';
+        document.getElementById('inputWaist').value = state.bodyMeasurements.waist || '';
+        document.getElementById('inputHip').value = state.bodyMeasurements.hip || '';
+
+        state.preferences.forEach(p => {
+          document.querySelector(`.preference-chip[data-value="${p}"]`)?.classList.add('selected');
+        });
+      }
+    }
+
+    function closeMeasureModal() {
+      document.getElementById('measureModal').classList.remove('active');
+      document.querySelectorAll('.preference-chip').forEach(c => c.classList.remove('selected'));
+    }
+
+    function saveMeasure() {
+      state.bodyMeasurements = {
+        height: document.getElementById('inputHeight').value,
+        weight: document.getElementById('inputWeight').value,
+        bust: document.getElementById('inputBust').value,
+        waist: document.getElementById('inputWaist').value,
+        hip: document.getElementById('inputHip').value
+      };
+      state.preferences = Array.from(document.querySelectorAll('.preference-chip.selected'))
+        .map(c => c.dataset.value);
+
+      updateMeasureBtn();
+      closeMeasureModal();
+      showToast('身材信息已保存');
+    }
+
+    function skipMeasure() {
+      closeMeasureModal();
+    }
+
+    function updateMeasureBtn() {
+      const btn = document.getElementById('measureBtn');
+      const text = document.getElementById('measureBtnText');
+
+      if (state.bodyMeasurements && state.bodyMeasurements.height) {
+        btn.classList.add('has-data');
+        text.textContent = `${state.bodyMeasurements.height}cm | ${state.bodyMeasurements.weight}kg | 已保存`;
+      } else {
+        btn.classList.remove('has-data');
+        text.textContent = '填写我的三维，提升推荐效果';
+      }
+    }
+
+    function renderOutfits() {
+      const container = document.getElementById('outfitCards');
+      container.innerHTML = '';
+
+      state.outfits.forEach((outfit, index) => {
+        const card = document.createElement('div');
+        card.className = 'outfit-card';
+
+        // Build item tags with real images if available
+        const itemTags = outfit.itemObjects ? outfit.itemObjects.map(item => {
+          const imgHtml = item.imageData 
+            ? `<img src="${item.imageData}" style="width:16px;height:16px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:3px;border:1px solid var(--secondary);">`
+            : '';
+          return `<span class="outfit-item-tag">${imgHtml}${item.name}</span>`;
+        }).join('') : outfit.items.map(item => `<span class="outfit-item-tag">${item}</span>`).join('');
+
+        card.innerHTML = `
+          <div class="outfit-preview">
+            ${generateOutfitSVG(outfit)}
+            <span class="outfit-badge">${outfit.badge}</span>
+          </div>
+          <div class="outfit-content">
+            <h3 class="outfit-name">${outfit.name}</h3>
+            <div class="outfit-items">${itemTags}</div>
+            <div class="outfit-reason">${outfit.reason}</div>
+            <div class="outfit-tips">${outfit.tips}</div>
+            <div class="rating-container">
+              <span class="rating-label">这套装扮怎么样？</span>
+              <div class="rating-stars" data-outfit="${outfit.id}">
+                ${[1,2,3,4,5].map(n => `
+                  <div class="star ${state.ratings[outfit.id] >= n ? 'filled' : ''}" data-value="${n}">
+                    <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rating-submitted" style="display: none; margin-top: 8px; justify-content: center;">
+              ✓ 已记录你的偏好
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        // Add rating listeners
+        card.querySelectorAll('.star').forEach(star => {
+          star.addEventListener('click', () => {
+            const rating = parseInt(star.dataset.value);
+            state.ratings[outfit.id] = rating;
+
+            card.querySelectorAll('.star').forEach((s, i) => {
+              s.classList.toggle('filled', i < rating);
+            });
+
+            card.querySelector('.rating-submitted').style.display = 'flex';
+            showToast('已记录你的偏好，StyleMate 会越来懂你 💕');
+          });
+        });
+      });
+    }
+
+    function generateOutfitSVG(outfit) {
+      const colors = outfit.colors || ['#D8C3A5', '#8B6F52', '#B8C4D4', '#5A5A5A'];
+      const silhouette = outfit.silhouette || 'normal';
+
+      let topwear = '', bottomwear = '', outerwear = '', shoes = '';
+      let topY = 30, bottomY = 100, outerY = 25, shoeY = 170;
+      let topH = 50, bottomH = 60, outerH = 80;
+      let waistY = 85;
+
+      if (silhouette === 'loose') {
+        topH = 55; bottomH = 65;
+      } else if (silhouette === 'fitted') {
+        topH = 45; bottomH = 55;
+      }
+
+      // Generate simple abstract representation
+      const gradient1 = `url(#grad${outfit.id}t)`;
+      const gradient2 = `url(#grad${outfit.id}b)`;
+      const gradient3 = `url(#grad${outfit.id}o)`;
+
+      return `
+        <svg viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="grad${outfit.id}t" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:${colors[0]};stop-opacity:1" />
+              <stop offset="100%" style="stop-color:${adjustColor(colors[0], -20)};stop-opacity:1" />
+            </linearGradient>
+            <linearGradient id="grad${outfit.id}b" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:${colors[1]};stop-opacity:1" />
+              <stop offset="100%" style="stop-color:${adjustColor(colors[1], -15)};stop-opacity:1" />
+            </linearGradient>
+            <linearGradient id="grad${outfit.id}o" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:${colors[2]};stop-opacity:0.9" />
+              <stop offset="100%" style="stop-color:${adjustColor(colors[2], -10)};stop-opacity:0.85" />
+            </linearGradient>
+          </defs>
+
+          <!-- Head placeholder -->
+          <ellipse cx="100" cy="15" rx="18" ry="20" fill="#E8E0D8"/>
+
+          <!-- Neck -->
+          <rect x="92" y="32" width="16" height="12" fill="#E8E0D8"/>
+
+          <!-- Outer layer (coat/jacket) -->
+          <path d="M55 ${outerY + 15} Q60 ${outerY} 100 ${outerY} Q140 ${outerY} 145 ${outerY + 15}
+                   L150 ${outerY + outerH - 10} Q145 ${outerY + outerH} 130 ${outerY + outerH}
+                   L130 ${outerY + outerH - 5} L100 ${outerY + outerH + 10} L70 ${outerY + outerH - 5}
+                   L70 ${outerY + outerH} Q55 ${outerY + outerH} 50 ${outerY + outerH - 10} Z"
+                fill="${gradient3}" opacity="0.7"/>
+
+          <!-- Top layer -->
+          <path d="M70 ${topY + 10} Q75 ${topY} 100 ${topY} Q125 ${topY} 130 ${topY + 10}
+                   L130 ${topY + topH - 5} Q125 ${topY + topH} 100 ${topY + topH} Q75 ${topY + topH} 70 ${topY + topH - 5} Z"
+                fill="${gradient1}"/>
+
+          <!-- Neckline detail -->
+          <path d="M85 ${topY + 5} Q100 ${topY + 15} 115 ${topY + 5}"
+                stroke="${adjustColor(colors[0], -30)}" stroke-width="2" fill="none"/>
+
+          <!-- Bottom layer -->
+          <path d="M65 ${bottomY} L70 ${waistY - 5} Q75 ${waistY} 100 ${waistY} Q125 ${waistY} 130 ${waistY - 5}
+                   L135 ${bottomY + bottomH} Q120 ${bottomY + bottomH + 5} 100 ${bottomY + bottomH + 8} Q80 ${bottomY + bottomH + 5} 65 ${bottomY + bottomH} Z"
+                fill="${gradient2}"/>
+
+          <!-- Belt/sash hint -->
+          <rect x="72" y="${waistY - 2}" width="56" height="6" rx="2" fill="${adjustColor(colors[1], -20)}" opacity="0.5"/>
+
+          <!-- Shoes -->
+          <ellipse cx="75" cy="${shoeY}" rx="18" ry="8" fill="${colors[3]}"/>
+          <ellipse cx="125" cy="${shoeY}" rx="18" ry="8" fill="${colors[3]}"/>
+          <rect x="60" y="${shoeY - 15}" width="30" height="15" rx="3" fill="${colors[3]}"/>
+          <rect x="110" y="${shoeY - 15}" width="30" height="15" rx="3" fill="${colors[3]}"/>
+        </svg>
+      `;
+    }
+
+    function adjustColor(hex, amount) {
+      let num = parseInt(hex.replace('#', ''), 16);
+      let r = Math.min(255, Math.max(0, (num >> 16) + amount));
+      let g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount));
+      let b = Math.min(255, Math.max(0, (num & 0x0000FF) + amount));
+      return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+    }
+
+    // ==================== Wardrobe ====================
+    // Temporary state for new clothing
+    let pendingClothing = {
+      imageData: null,
+      category: null,
+      color: null,
+      style: null,
+      name: ''
+    };
+
+    function handleUpload(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          // Open edit modal with real image
+          openClothingModal(e.target.result);
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+      // Reset file input for re-upload same file
+      input.value = '';
+    }
+
+    function openClothingModal(imageData) {
+      pendingClothing = {
+        imageData: imageData,
+        category: null,
+        color: null,
+        style: null,
+        name: ''
+      };
+
+      // Set preview image
+      document.getElementById('clothingPreviewImg').src = imageData;
+
+      // Reset form
+      document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('selected'));
+      document.querySelectorAll('.color-chip').forEach(btn => btn.classList.remove('selected'));
+      document.querySelectorAll('.style-chip').forEach(btn => btn.classList.remove('selected'));
+      document.getElementById('clothingNameInput').value = '';
+      document.getElementById('selectedColorText').textContent = '';
+
+      // Show AI status
+      const aiStatus = document.getElementById('aiStatus');
+      aiStatus.className = '';
+      aiStatus.innerHTML = `
+        <div class="loading-spinner" style="width: 24px; height: 24px; margin: 0 auto 8px;"></div>
+        <span style="font-size: 13px; color: var(--muted);">AI 正在识别...</span>
+      `;
+
+      // Open modal
+      document.getElementById('clothingModal').classList.add('active');
+
+      // Simulate AI recognition
+      setTimeout(() => {
+        simulateAIRecognition();
+      }, 1500);
+    }
+
+    function simulateAIRecognition() {
+      // Simulate AI category detection (random for demo)
+      const categories = ['上衣', '下装', '连衣裙', '外套', '鞋子', '帽子', '饰品', '包包'];
+      const colors = ['白色', '黑色', '米白色', '灰色', '蓝色', '粉色', '棕色', '绿色'];
+      const styles = ['休闲', '温柔', '正式', '气质', '运动', '户外'];
+
+      // Random AI suggestion
+      const suggestedCategory = categories[Math.floor(Math.random() * categories.length)];
+      const suggestedColor = colors[Math.floor(Math.random() * colors.length)];
+      const suggestedStyle = styles[Math.floor(Math.random() * styles.length)];
+
+      // Update AI status
+      const aiStatus = document.getElementById('aiStatus');
+      aiStatus.className = 'ai-done';
+      aiStatus.innerHTML = `<span>AI 识别完成，请确认或修改</span>`;
+
+      // Pre-select AI suggestions (user can change)
+      selectCategory(suggestedCategory);
+      selectColor(suggestedColor);
+      selectStyle(suggestedStyle);
+
+      // Generate suggested name
+      const categoryNames = {
+        '上衣': ['T恤', '衬衫', '针织衫', '卫衣', '毛衣'],
+        '下装': ['牛仔裤', '休闲裤', '西裤', '短裤', '半裙'],
+        '连衣裙': ['连衣裙', '长裙', '短裙'],
+        '外套': ['风衣', '夹克', '西装', '大衣', '开衫'],
+        '鞋子': ['运动鞋', '皮鞋', '高跟鞋', '靴子', '凉鞋'],
+        '帽子': ['棒球帽', '贝雷帽', '渔夫帽', '草帽'],
+        '饰品': ['项链', '耳环', '手链', '围巾'],
+        '包包': ['手提包', '单肩包', '双肩包', '斜挎包']
+      };
+
+      const nameOptions = categoryNames[suggestedCategory] || ['衣物'];
+      const suggestedName = suggestedColor + nameOptions[Math.floor(Math.random() * nameOptions.length)];
+      document.getElementById('clothingNameInput').value = suggestedName;
+      pendingClothing.name = suggestedName;
+    }
+
+    function selectCategory(category) {
+      pendingClothing.category = category;
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.category === category);
+      });
+    }
+
+    function selectColor(color) {
+      pendingClothing.color = color;
+      document.querySelectorAll('.color-chip').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.color === color);
+      });
+      document.getElementById('selectedColorText').textContent = `已选择: ${color}`;
+    }
+
+    function selectStyle(style) {
+      pendingClothing.style = style;
+      document.querySelectorAll('.style-chip').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.style === style);
+      });
+    }
+
+    function cancelClothingEdit() {
+      document.getElementById('clothingModal').classList.remove('active');
+      pendingClothing = {
+        imageData: null,
+        category: null,
+        color: null,
+        style: null,
+        name: ''
+      };
+    }
+
+    function saveClothing() {
+      // Get name from input
+      pendingClothing.name = document.getElementById('clothingNameInput').value || '未命名衣物';
+
+      // Validate required fields
+      if (!pendingClothing.category) {
+        showToast('请选择衣物类型');
+        return;
+      }
+
+      // Check if editing existing clothing
+      if (pendingClothing.editId) {
+        const index = state.wardrobe.findIndex(c => c.id === pendingClothing.editId);
+        if (index !== -1) {
+          state.wardrobe[index] = {
+            ...state.wardrobe[index],
+            name: pendingClothing.name,
+            category: pendingClothing.category,
+            color: pendingClothing.color || '未设置',
+            style: pendingClothing.style || '休闲'
+          };
+        }
+        showToast('衣物信息已更新 ✨');
+      } else {
+        // Create new clothing item
+        const newClothing = {
+          id: Date.now(),
+          name: pendingClothing.name,
+          category: pendingClothing.category,
+          color: pendingClothing.color || '未设置',
+          style: pendingClothing.style || '休闲',
+          temp: '全季节',
+          imageData: pendingClothing.imageData, // Store real image
+          usageCount: 0
+        };
+        state.wardrobe.push(newClothing);
+        showToast('衣物已添加到衣橱 ✨');
+      }
+
+      renderWardrobe();
+
+      // Close modal and reset
+      document.getElementById('clothingModal').classList.remove('active');
+      document.querySelector('#clothingModal .modal-title').textContent = '识别衣物信息';
+      pendingClothing = {
+        imageData: null,
+        category: null,
+        color: null,
+        style: null,
+        name: ''
+      };
+    }
+
+    function renderWardrobe() {
+      const grid = document.getElementById('clothingGrid');
+      const empty = document.getElementById('wardrobeEmpty');
+      const stats = document.getElementById('wardrobeStats');
+
+      stats.textContent = `${state.wardrobe.length} 件衣物`;
+      empty.style.display = state.wardrobe.length === 0 ? 'block' : 'none';
+
+      grid.innerHTML = state.wardrobe.map(item => `
+        <div class="clothing-card" onclick="editClothing(${item.id})">
+          <div class="clothing-image">
+            ${item.imageData 
+              ? `<img src="${item.imageData}" class="real-image" alt="${item.name}">` 
+              : generateClothingSVG(item)}
+            <button class="clothing-delete" onclick="event.stopPropagation(); deleteClothing(${item.id})">×</button>
+          </div>
+          <div class="clothing-info">
+            <div class="clothing-name">${item.name}</div>
+            <div class="clothing-tags">
+              <span class="clothing-tag">${item.category}</span>
+              <span class="clothing-tag">${item.color}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editClothing(id) {
+      const item = state.wardrobe.find(c => c.id === id);
+      if (!item) return;
+
+      // Set pending clothing for editing
+      pendingClothing = {
+        imageData: item.imageData,
+        category: item.category,
+        color: item.color,
+        style: item.style,
+        name: item.name,
+        editId: id
+      };
+
+      // Set preview image
+      document.getElementById('clothingPreviewImg').src = item.imageData || '';
+
+      // Set form values
+      document.getElementById('clothingNameInput').value = item.name;
+
+      // Select category
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.category === item.category);
+      });
+
+      // Select color
+      document.querySelectorAll('.color-chip').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.color === item.color);
+      });
+      document.getElementById('selectedColorText').textContent = item.color ? `已选择: ${item.color}` : '';
+
+      // Select style
+      document.querySelectorAll('.style-chip').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.style === item.style);
+      });
+
+      // Hide AI status for editing
+      const aiStatus = document.getElementById('aiStatus');
+      aiStatus.className = 'ai-done';
+      aiStatus.innerHTML = `<span>编辑衣物信息</span>`;
+
+      // Change modal title
+      document.querySelector('#clothingModal .modal-title').textContent = '编辑衣物信息';
+
+      // Open modal
+      document.getElementById('clothingModal').classList.add('active');
+    }
+
+    function generateClothingSVG(item) {
+      const colorMap = {
+        '白色': '#FFFFFF', '黑色': '#2F2A26', '米白色': '#F5F0E6',
+        '灰色': '#7C7168', '蓝色': '#5B7FA3', '粉色': '#FFD1DC',
+        '棕色': '#8B6F52', '绿色': '#6B8E6B', '红色': '#C98F8F',
+        '米白色': '#F5F0E6', '浅蓝色': '#B8C4D4', '燕麦色': '#D8C3A5',
+        '深灰色': '#5A5A5A', '卡其色': '#C4A77D', '浅粉色': '#FFD1DC',
+        '蓝白条': '#B8C4D4', '军绿色': '#556B2F', '其他': '#D8C3A5'
+      };
+
+      const baseColor = colorMap[item.color] || '#D8C3A5';
+      const darkColor = adjustColor(baseColor, -30);
+
+      // Generate SVG based on category
+      if (item.category === '上衣') {
+        return `<svg viewBox="0 0 80 80"><path d="M15 25 L25 15 L40 20 L55 15 L65 25 L60 35 L55 30 L55 65 L25 65 L25 30 L20 35 Z" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/><path d="M25 20 Q40 28 55 20" stroke="${darkColor}" stroke-width="2" fill="none"/></svg>`;
+      } else if (item.category === '下装' || item.category === '裤子') {
+        return `<svg viewBox="0 0 80 80"><path d="M20 10 L60 10 L60 20 L55 70 L42 70 L40 30 L38 70 L25 70 L20 20 Z" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/></svg>`;
+      } else if (item.category === '裙子') {
+        return `<svg viewBox="0 0 80 80"><path d="M25 15 L55 15 L55 25 L60 65 L20 65 L25 25 Z" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/><path d="M25 20 Q40 25 55 20" stroke="${darkColor}" stroke-width="1.5" fill="none"/></svg>`;
+      } else if (item.category === '连衣裙') {
+        return `<svg viewBox="0 0 80 80"><path d="M25 10 L55 10 L55 20 L60 65 L20 65 L25 20 Z M25 15 Q40 22 55 15" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/></svg>`;
+      } else if (item.category === '外套') {
+        return `<svg viewBox="0 0 80 80"><path d="M10 20 L22 12 L40 18 L58 12 L70 20 L65 32 L58 28 L60 68 L20 68 L22 28 L15 32 Z" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/><path d="M22 18 Q40 25 58 18" stroke="${darkColor}" stroke-width="2" fill="none"/><line x1="40" y1="25" x2="40" y2="68" stroke="${darkColor}" stroke-width="1"/></svg>`;
+      } else if (item.category === '鞋子') {
+        return `<svg viewBox="0 0 80 80"><ellipse cx="40" cy="50" rx="30" ry="15" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/><path d="M20 45 Q25 30 40 30 Q55 30 60 45" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/></svg>`;
+      } else if (item.category === '帽子') {
+        return `<svg viewBox="0 0 80 80"><ellipse cx="40" cy="55" rx="35" ry="10" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/><path d="M20 55 Q20 25 40 20 Q60 25 60 55" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/></svg>`;
+      } else if (item.category === '饰品') {
+        return `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="20" fill="none" stroke="${baseColor}" stroke-width="4"/><circle cx="40" cy="40" r="8" fill="${baseColor}"/></svg>`;
+      } else if (item.category === '包包') {
+        return `<svg viewBox="0 0 80 80"><rect x="20" y="30" width="40" height="35" rx="5" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/><path d="M30 30 Q30 15 40 15 Q50 15 50 30" fill="none" stroke="${darkColor}" stroke-width="3"/></svg>`;
+      }
+      return `<svg viewBox="0 0 80 80"><rect x="15" y="15" width="50" height="50" rx="8" fill="${baseColor}" stroke="${darkColor}" stroke-width="2"/></svg>`;
+    }
+
+    function deleteClothing(id) {
+      state.wardrobe = state.wardrobe.filter(item => item.id !== id);
+      renderWardrobe();
+      showToast('衣物已删除');
+    }
+
+    // ==================== Inspiration ====================
+    function renderInspiration() {
+      const container = document.getElementById('inspirationCards');
+      let filtered = MOCK_INSPIRATIONS;
+
+      if (state.inspirationFilter === 'media') {
+        filtered = MOCK_INSPIRATIONS.filter(i => i.source === '时尚媒体');
+      } else if (state.inspirationFilter === 'trending') {
+        filtered = MOCK_INSPIRATIONS.filter(i => i.source === '热门风格');
+      } else if (state.inspirationFilter === 'daily') {
+        filtered = MOCK_INSPIRATIONS.filter(i => i.source !== '时尚媒体');
+      }
+
+      container.innerHTML = filtered.map(insp => `
+        <div class="inspiration-card">
+          <div class="inspiration-image">
+            ${generateInspirationSVG(insp)}
+            <span class="inspiration-source">${insp.source}</span>
+          </div>
+          <div class="inspiration-content">
+            <h3 class="inspiration-title">${insp.title}</h3>
+            <div class="inspiration-tags">
+              ${insp.tags.map(t => `<span class="inspiration-tag">${t}</span>`).join('')}
+              <span class="inspiration-tag">${insp.weather}</span>
+              <span class="inspiration-tag">${insp.scene}</span>
+            </div>
+            <div class="inspiration-structure">
+              <div class="structure-title">搭配结构</div>
+              <div class="structure-items">
+                ${insp.structure.map(item => `
+                  <span class="structure-item ${item.matched ? 'matched' : ''}">${item.name}</span>
+                `).join('')}
+              </div>
+            </div>
+            <div class="inspiration-tip">${insp.tip}</div>
+            <div class="search-platforms">
+              <button class="platform-btn" onclick="searchSimilar('淘宝', '${insp.title}')">🛒 淘宝</button>
+              <button class="platform-btn" onclick="searchSimilar('京东', '${insp.title}')">📦 京东</button>
+              <button class="platform-btn" onclick="searchSimilar('拼多多', '${insp.title}')">🌿 拼多多</button>
+              <button class="platform-btn" onclick="searchSimilar('亚马逊', '${insp.title}')">📱 亚马逊</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function generateInspirationSVG(insp) {
+      const tagColors = {
+        '气质': ['#C4A77D', '#8B6F52'], '通勤': ['#5A5A5A', '#2F2A26'],
+        '松弛感': ['#D8C3A5', '#B8A88A'], '简约': ['#F5F0E6', '#D8C3A5'],
+        'Clean Fit': ['#8B8B8B', '#5A5A5A'], '百搭': ['#B8C4D4', '#8BA4B8'],
+        '法式': ['#E8D4C4', '#C4A890'], '约会': ['#FFD1DC', '#E8B4C4'],
+        '优雅': ['#D8C3A5', '#B8A07A'], '户外': ['#556B2F', '#3D4F22'],
+        '机能': ['#4A4A4A', '#2A2A2A'], '城市通勤': ['#7C7168', '#5A5248']
+      };
+
+      const colors = tagColors[insp.tags[0]] || ['#D8C3A5', '#8B6F52'];
+
+      return `
+        <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="inspGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:${colors[0]};stop-opacity:1" />
+              <stop offset="100%" style="stop-color:${colors[1]};stop-opacity:1" />
+            </linearGradient>
+          </defs>
+
+          <!-- Abstract figure -->
+          <ellipse cx="100" cy="25" rx="20" ry="22" fill="${adjustColor(colors[0], 30)}"/>
+          <rect x="75" y="45" width="50" height="45" rx="5" fill="url(#inspGrad1)"/>
+          <rect x="65" y="90" width="30" height="50" rx="3" fill="${colors[1]}"/>
+          <rect x="105" y="90" width="30" height="50" rx="3" fill="${colors[1]}"/>
+
+          <!-- Decorative elements -->
+          <circle cx="40" cy="50" r="15" fill="${adjustColor(colors[0], 20)}" opacity="0.5"/>
+          <circle cx="160" cy="100" r="20" fill="${adjustColor(colors[1], 20)}" opacity="0.3"/>
+          <rect x="150" y="30" width="30" height="40" rx="5" fill="${adjustColor(colors[0], 40)}" opacity="0.4"/>
+
+          <!-- Accessory hint -->
+          <path d="M85 70 Q100 80 115 70" stroke="${adjustColor(colors[0], -40)}" stroke-width="3" fill="none"/>
+        </svg>
+      `;
+    }
+
+    function searchSimilar(platform, title) {
+      const searchKeywords = {
+        '淘宝': `https://s.taobao.com/search?q=${encodeURIComponent(title)}`,
+        '京东': `https://search.jd.com/Search?keyword=${encodeURIComponent(title)}`,
+        '拼多多': `https://youhui.pinduoduo.com/search?keyword=${encodeURIComponent(title)}`,
+        '亚马逊': `https://www.amazon.cn/s?k=${encodeURIComponent(title)}`
+      };
+
+      showToast(`已复制${platform}搜索关键词：${title}`);
+    }
+
+    // ==================== Toast ====================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ==================== Initialize ====================
+    function init() {
+      initChips();
+      renderWardrobe();
+      renderInspiration();
+      updateMeasureBtn();
+
+      // Close modal on overlay click
+      document.getElementById('measureModal').addEventListener('click', (e) => {
+        if (e.target.id === 'measureModal') {
+          closeMeasureModal();
+        }
+      });
+
+      // Close clothing modal on overlay click
+      document.getElementById('clothingModal').addEventListener('click', (e) => {
+        if (e.target.id === 'clothingModal') {
+          cancelClothingEdit();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
